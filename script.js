@@ -9,15 +9,25 @@ const fdate = d => new Date(d + 'T00:00').toLocaleDateString('pt-PT');
 const flag = cc => cc && cc.length === 2 ? String.fromCodePoint(...[...cc.toUpperCase()].map(c => 127397 + c.charCodeAt())) : '🌐';
 const CATS = { evento: 'Eventos', trabalho: 'Trabalhos', servico: 'Serviços', noticia: 'Novidades' };
 
-/* ================= SITE PÚBLICO ================= */
+/* ================= SITE PÚBLICO (telas por hash: #inicio #sobre #servicos #portfolio #agendar) ================= */
 function site() {
+  const VIEWS = ['inicio', 'sobre', 'servicos', 'portfolio', 'agendar'], loaders = {}, done = {};
+  const today = new Date().toISOString().slice(0, 10);
   let posts = [], cat = 'all';
   $('yr').textContent = new Date().getFullYear();
+  $('bd').min = today;
   let n = 0, t; // acesso escondido: 5 cliques rápidos no logótipo
   $('logo').addEventListener('click', () => { n++; clearTimeout(t); t = setTimeout(() => n = 0, 1500); if (n >= 5) location.href = HP.ADMIN_PATH; });
   document.querySelectorAll('[data-svc]').forEach(a => a.addEventListener('click', () => { $('bs').value = a.dataset.svc; }));
-  const today = new Date().toISOString().slice(0, 10); $('bd').min = today;
-  if (!db) return;
+
+  function go() {
+    let v = (location.hash || '#inicio').slice(1); if (!VIEWS.includes(v)) v = 'inicio';
+    VIEWS.forEach(x => $('v-' + x).hidden = x !== v);
+    document.querySelectorAll('#menu a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + v));
+    scrollTo(0, 0);
+    if (!done[v] && loaders[v] && db) { done[v] = 1; loaders[v](); }
+  }
+  addEventListener('hashchange', go);
 
   const render = () => {
     const f = $('filters');
@@ -32,22 +42,23 @@ function site() {
   };
   $('lb').onclick = () => $('lb').style.display = 'none';
 
-  (async () => {
-    const { data: p } = await db.from('hp_profile').select('*').eq('id', 1).single();
-    if (p) {
-      $('pname').textContent = p.name; $('pheadline').textContent = p.headline;
-      if (p.bio && !p.bio.startsWith('Edite esta')) $('pbio').textContent = p.bio;
-      $('pcontact').innerHTML = [p.phone && '📞 ' + p.phone, p.email && '✉️ ' + p.email, p.location && '📍 ' + p.location].filter(Boolean).map(esc).join(' &nbsp;·&nbsp; ');
-    }
-    const { data } = await db.from('hp_posts').select('*').eq('published', true).order('event_date', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false });
-    const all = data || [];
-    posts = all.filter(x => x.category !== 'agenda'); render();
-    const ag = all.filter(x => x.category === 'agenda' && x.event_date >= today).sort((a, b) => a.event_date.localeCompare(b.event_date));
-    if (ag.length) $('agendaList').innerHTML = ag.map(a => { const d = new Date(a.event_date + 'T00:00'); return `<article class="card ag"><div class="dt"><b>${d.getDate()}</b><span>${d.toLocaleDateString('pt-PT', { month: 'short' })}</span></div><div><h3>${esc(a.title)}</h3><div class="meta">${a.location ? '📍 ' + esc(a.location) : ''}</div><p>${esc(a.body)}</p></div></article>`; }).join('');
-  })();
+  loaders.sobre = async () => {
+    const { data: p } = await db.from('hp_profile').select('*').eq('id', 1).single(); if (!p) return;
+    $('pname').textContent = p.name; $('pheadline').textContent = p.headline;
+    if (p.bio && !p.bio.startsWith('Edite esta')) $('pbio').textContent = p.bio;
+    $('pcontact').innerHTML = [p.phone && '📞 ' + p.phone, p.email && '✉️ ' + p.email, p.location && '📍 ' + p.location].filter(Boolean).map(esc).join(' &nbsp;·&nbsp; ');
+  };
+  loaders.portfolio = async () => {
+    const { data } = await db.from('hp_posts').select('*').eq('published', true).neq('category', 'agenda').order('event_date', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false });
+    posts = data || []; render();
+  };
+  loaders.agendar = async () => {
+    const { data } = await db.from('hp_posts').select('*').eq('published', true).eq('category', 'agenda').gte('event_date', today).order('event_date');
+    if (data?.length) $('agendaList').innerHTML = data.map(a => { const d = new Date(a.event_date + 'T00:00'); return `<article class="ag"><div class="dt"><b>${d.getDate()}</b><span>${d.toLocaleDateString('pt-PT', { month: 'short' })}</span></div><div><h3>${esc(a.title)}</h3><div class="meta">${a.location ? '📍 ' + esc(a.location) : ''}</div><p>${esc(a.body)}</p></div></article>`; }).join('');
+  };
 
   $('bform').addEventListener('submit', async e => {
-    e.preventDefault(); if ($('hp').value) return;
+    e.preventDefault(); if ($('hp').value || !db) return;
     const name = $('bn').value.trim(), phone = $('bp').value.trim(), service = $('bs').value, date = $('bd').value;
     if (name.length < 2 || phone.length < 6 || !service || !date) return note('bmsg', 'Preencha nome, telefone, serviço e data.', 'err');
     $('bgo').disabled = true; note('bmsg', 'A enviar…');
@@ -57,7 +68,8 @@ function site() {
     $('bform').reset(); note('bmsg', `Pedido enviado, ${name.split(' ')[0]}! Vamos entrar em contacto para confirmar.`, 'ok');
   });
 
-  (async () => { // visitas por zona
+  go();
+  if (db) (async () => { // visitas por zona
     try {
       if (sessionStorage.hpv) return; sessionStorage.hpv = crypto.randomUUID();
       const g = await (await fetch('https://ipwho.is/')).json();
