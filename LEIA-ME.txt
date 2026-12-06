@@ -1,0 +1,6 @@
+HP SERVICES - site estático (HTML + CSS + JS)
+Estrutura: index.html | style.css | script.js | assets/ (imagens + admin.html)
+1) Supabase > Edge Functions > Secrets: criar CLOUDINARY_API_SECRET com a chave privada do Cloudinary.
+2) Publicar a pasta num hosting (Netlify, Vercel, Cloudflare Pages, GitHub Pages...).
+3) Painel escondido: /assets/admin.html (ou 5 cliques rápidos no logótipo do site).
+   Login: heliopedro945 / hpservices945  (mude a senha em Supabase > Authentication).
