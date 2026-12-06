@@ -1,14 +1,15 @@
 <!DOCTYPE html>
 <html lang="pt"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>Painel</title>
+<meta name="robots" content="noindex,nofollow"><title>Painel | HP Services</title>
 <link rel="icon" href="icon.png"><link rel="stylesheet" href="../style.css">
 </head><body data-page="admin">
 <div id="loginBox" class="login">
 <div class="lg"><img src="logo.png" alt="HP Services"></div>
-<div id="lmsg"></div>
-<label>Utilizador</label><input id="u" autocomplete="username">
-<label>Senha</label><input id="p" type="password" autocomplete="current-password">
+<h1>Painel de gestão</h1>
+<div id="lmsg" aria-live="polite"></div>
+<label for="u">Utilizador</label><input id="u" autocomplete="username">
+<label for="p">Senha</label><input id="p" type="password" autocomplete="current-password">
 <button class="btn" id="go" style="width:100%">Entrar</button>
 </div>
 <div id="app" style="display:none">
@@ -20,10 +21,10 @@
 <div id="book" style="display:none"><div class="card list" id="blist"></div></div>
 <div id="posts" style="display:none">
 <div class="card pad"><h3 id="ftitle">Nova publicação</h3><div id="fmsg"></div>
-<label>Categoria</label><select id="fcat"><option value="evento">Evento onde estive</option><option value="trabalho">Trabalho realizado</option><option value="servico">Serviço</option><option value="noticia">Novidade</option><option value="agenda">Agenda (próximo compromisso)</option></select>
-<label>Título (PT)</label><input id="ftit"><label>Descrição (PT)</label><textarea id="fbody" rows="4"></textarea>
-<label>Title (EN) – opcional</label><input id="ftit_en"><label>Description (EN) – opcional</label><textarea id="fbody_en" rows="3"></textarea>
-<div class="row2"><div><label>Data</label><input id="fdate" type="date"></div><div><label>Local</label><input id="floc"></div></div>
+<label for="fcat">Categoria</label><select id="fcat"><option value="evento">Evento onde estive</option><option value="trabalho">Trabalho realizado</option><option value="servico">Serviço</option><option value="noticia">Novidade</option><option value="agenda">Agenda (próximo compromisso)</option></select>
+<label for="ftit">Título (PT)</label><input id="ftit"><label for="fbody">Descrição (PT)</label><textarea id="fbody" rows="4"></textarea>
+<label for="ftit_en">Title (EN) – opcional</label><input id="ftit_en"><label for="fbody_en">Description (EN) – opcional</label><textarea id="fbody_en" rows="3"></textarea>
+<div class="row2"><div><label for="fdate">Data</label><input id="fdate" type="date"></div><div><label for="floc">Local</label><input id="floc"></div></div>
 <label>Fotos e vídeos (Cloudinary)</label><div class="thumbs" id="fthumbs"></div><input id="ffiles" type="file" accept="image/*,video/*" multiple>
 <label class="chk"><input id="fpub" type="checkbox" checked> Publicado</label>
 <button class="btn" id="fsave">Guardar</button> <button class="btn o" id="fcancel">Limpar</button></div>
@@ -32,7 +33,7 @@
 <div id="smsg"></div>
 <div class="card pad"><h3>🌍 Link do site (endereço principal)</h3><p class="meta">É o endereço usado no QR code e no botão Partilhar. Deixe vazio para usar o endereço atual automaticamente.</p><div class="shlink"><input id="s_url" placeholder="https://o-seu-site.com/"><a class="btn sm o" id="s_open" target="_blank" rel="noopener">Abrir</a></div></div>
 <div class="card pad" style="margin-top:18px"><h3>🔗 Redes sociais</h3><p class="meta">Cole o link completo. Deixe vazio para esconder o botão.</p>
-<label>Instagram (URL)</label><input id="s_ig" placeholder="https://www.instagram.com/..."><label>Facebook (URL)</label><input id="s_fb" placeholder="https://www.facebook.com/..."><label>LinkedIn (URL)</label><input id="s_li" placeholder="https://www.linkedin.com/in/..."></div>
+<label for="s_ig">Instagram (URL)</label><input id="s_ig" placeholder="https://www.instagram.com/..."><label for="s_fb">Facebook (URL)</label><input id="s_fb" placeholder="https://www.facebook.com/..."><label for="s_li">LinkedIn (URL)</label><input id="s_li" placeholder="https://www.linkedin.com/in/..."></div>
 <div class="card pad" style="margin-top:18px"><h3>🖼 Foto principal do site</h3><p class="meta">Use PNG com fundo transparente (como o recorte atual).</p><img id="s_img" alt="" style="max-height:160px;margin:10px 0"><input id="s_file" type="file" accept="image/png,image/webp"><button class="btn sm o" id="s_reset" type="button">Repor foto original</button></div>
 
 <div class="card pad" style="margin-top:18px"><h3>✏️ Textos do site (PT e EN)</h3><p class="meta">Edite qualquer texto em Português e Inglês. Formatação permitida: &lt;b&gt;, &lt;i&gt;, &lt;span&gt;, &lt;br&gt;.</p><div id="s_texts"><p class="meta">A carregar…</p></div></div>
@@ -41,14 +42,14 @@
 <div id="qr" style="display:none"><div id="q_msg"></div><div class="card pad qrgrid">
 <div class="qrbox"><canvas id="qcv"></canvas><p class="meta" id="q_err" style="color:var(--yellow)"></p></div>
 <div><h3>📱 QR code profissional com o logo HP</h3><p class="meta">Adapta-se ao endereço do site automaticamente. Alta correção de erros (nível H) para ler mesmo impresso.</p>
-<label>Link do site (automático)</label><input id="q_url" placeholder="https://o-seu-site.com/">
-<label>Abrir na tela</label><select id="q_dest"><option value="">Início</option><option value="#sobre">Sobre</option><option value="#servicos">Serviços</option><option value="#portfolio">Eventos</option><option value="#agendar">Agendar</option></select>
-<div class="row2"><div><label>Estilo</label><select id="q_style"><option value="round">Arredondado</option><option value="sq">Quadrado</option></select></div><div><label>Cores</label><select id="q_theme"><option value="hp">HP (vermelho + preto)</option><option value="black">Preto</option></select></div></div>
+<label for="q_url">Link do site (automático)</label><input id="q_url" placeholder="https://o-seu-site.com/">
+<label for="q_dest">Abrir na tela</label><select id="q_dest"><option value="">Início</option><option value="#sobre">Sobre</option><option value="#servicos">Serviços</option><option value="#portfolio">Eventos</option><option value="#agendar">Agendar</option></select>
+<div class="row2"><div><label for="q_style">Estilo</label><select id="q_style"><option value="round">Arredondado</option><option value="sq">Quadrado</option></select></div><div><label for="q_theme">Cores</label><select id="q_theme"><option value="hp">HP (vermelho + preto)</option><option value="black">Preto</option></select></div></div>
 <label class="chk"><input type="checkbox" id="q_logo" checked> Logo HP no centro</label><label class="chk"><input type="checkbox" id="q_cap" checked> Legenda "HP Services"</label>
 <p class="meta">Destino: <b id="q_link"></b></p><p style="margin-top:14px"><button class="btn" id="q_png" type="button">Descarregar PNG</button> <button class="btn y" id="q_svg" type="button">Descarregar SVG</button> <button class="btn o" id="q_copy" type="button">Copiar link</button> <button class="btn o" id="q_share" type="button">Partilhar</button> <button class="btn sm k" id="q_save" type="button">Guardar como link do site</button></p></div></div></div>
 <div id="prof" style="display:none"><div class="card pad"><div id="pmsg"></div>
-<label>Nome</label><input id="pn"><label>Título/Profissão</label><input id="ph"><label>Biografia (PT)</label><textarea id="pb" rows="7"></textarea><label>Headline (EN) – opcional</label><input id="ph_en"><label>Biography (EN) – opcional</label><textarea id="pb_en" rows="6"></textarea>
-<label>Telefone</label><input id="pt"><label>Email</label><input id="pe"><label>Localização</label><input id="pl">
+<label for="pn">Nome</label><input id="pn"><label for="ph">Título/Profissão</label><input id="ph"><label for="pb">Biografia (PT)</label><textarea id="pb" rows="7"></textarea><label for="ph_en">Headline (EN) – opcional</label><input id="ph_en"><label for="pb_en">Biography (EN) – opcional</label><textarea id="pb_en" rows="6"></textarea>
+<label for="pt">Telefone</label><input id="pt"><label for="pe">Email</label><input id="pe"><label for="pl">Localização</label><input id="pl">
 <button class="btn" id="psave">Guardar perfil</button></div></div>
 </div></div>
 <div id="toast"></div>
