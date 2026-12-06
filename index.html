@@ -7,7 +7,7 @@
 </head><body data-page="site">
 <header class="nav"><div class="wrap">
 <a href="#inicio" id="logo"><img src="assets/logo.png" alt="HP Services – Language Connects Worlds"></a>
-<nav id="menu"><a href="#inicio" data-t="n_home">Início</a><a href="#sobre" data-t="n_about">Sobre</a><a href="#servicos" data-t="n_svc">Serviços</a><a href="#portfolio" data-t="n_ev">Eventos</a><a class="cta" href="#agendar" data-t="n_book">Agendar</a><button id="lang" class="lang" type="button" aria-label="Idioma / Language">EN</button></nav>
+<nav id="menu"><a href="#inicio" data-t="n_home">Início</a><a href="#sobre" data-t="n_about">Sobre</a><a href="#servicos" data-t="n_svc">Serviços</a><a href="#portfolio" data-t="n_ev">Eventos</a><a class="cta" href="#agendar" data-t="n_book">Agendar</a><button id="shareBtn" class="lang ic" type="button" aria-label="Partilhar / Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button><button id="lang" class="lang" type="button" aria-label="Idioma / Language">EN</button></nav>
 </div></header>
 
 <main>
@@ -90,8 +90,19 @@
 </div></section></div>
 </main>
 
-<footer><div class="wrap"><img src="assets/logo.png" alt="HP Services" class="flogo"><div class="soc ctr" id="fsoc"></div><p>© <span id="yr"></span> HP Services · Language Connects Worlds</p></div></footer>
+<footer><div class="wrap"><img src="assets/logo.png" alt="HP Services" class="flogo"><div class="soc ctr" id="fsoc"></div><p style="margin-bottom:14px"><button class="btn sm y" id="fshare" type="button" data-t="sh_btn">Partilhar</button></p><p>© <span id="yr"></span> HP Services · Language Connects Worlds</p></div></footer>
 <div id="lb"><img alt=""></div>
+<div id="shm" class="modal" hidden><div class="mbox"><button class="mx" id="shx" type="button" aria-label="Fechar">×</button><h3 data-t="sh_h">Partilhar o site</h3>
+<canvas id="shqr"></canvas><p class="meta" data-t="sh_scan">Aponte a câmara do telemóvel para o código para abrir o site.</p>
+<div class="shlink"><input id="shlink" readonly aria-label="Link"><button class="btn sm" id="shcopy" type="button" data-t="sh_copy">Copiar link</button></div>
+<div class="shgrid">
+<a class="sbtn wa" id="shwa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></svg><span>WhatsApp</span></a>
+<a class="sbtn fb" id="shfb" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.6 22v-8.4h2.9l.5-3.4h-3.4V8c0-1 .4-1.8 1.9-1.8H17V3.2c-.3 0-1.4-.2-2.6-.2-2.7 0-4.4 1.6-4.4 4.5v2.7H7v3.4h3V22z"/></svg><span>Facebook</span></a>
+<a class="sbtn li" id="shli" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="9" width="4" height="12" rx=".4"/><circle cx="5" cy="5" r="2.3"/><path d="M10 9h3.8v1.7c.6-1.1 1.9-2 3.8-2 3.5 0 4.4 2.2 4.4 5.2V21h-4v-5.8c0-1.4-.3-2.5-1.8-2.5s-2.2 1.1-2.2 2.5V21h-4z"/></svg><span>LinkedIn</span></a>
+<a class="sbtn" id="shem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>Email</span></a>
+<button class="sbtn" id="shnat" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span data-t="sh_more">Mais…</span></button>
+<button class="sbtn" id="shdl" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 20h16"/></svg><span data-t="sh_dl">Descarregar QR</span></button>
+</div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="script.js"></script>
 </body></html>
