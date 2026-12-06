@@ -128,6 +128,7 @@ function setupVideos(root = document) {
 /* ================= IDIOMAS (PT padrão no HTML · EN aqui) ================= */
 const EN = {
   n_home:'Home', n_about:'About', n_svc:'Services', n_ev:'Events', n_book:'Book',
+  h_founder:'Founder of HP Services', t_kick:'Explore HP Services',
   h_kick:'Translation · English Teaching', h_p:'Professional translation with security, accuracy and on-time delivery. Online and in-person English course for those who want to hear, practice and perform.',
   b_now:'Book now', b_svc:'View services', s1:'translation languages', s2:'class platform', s3:'online & in person', s4:'confidentiality',
   t_do:'What would you like to <span>do</span>?', t1h:'Meet Hélio', t1p:'Who he is and why choose HP Services.', t_see:'View →',
@@ -213,7 +214,11 @@ function site() {
   function go() {
     let v = (location.hash || '#inicio').slice(1); if (!VIEWS.includes(v)) v = 'inicio';
     VIEWS.forEach(x => $('v-' + x).hidden = x !== v);
-    document.querySelectorAll('#menu a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + v));
+    document.querySelectorAll('#menu a').forEach(a => {
+      const current = a.getAttribute('href') === '#' + v;
+      a.classList.toggle('on', current);
+      if (current) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
     scrollTo(0, 0);
     if (!done[v] && loaders[v] && db) { done[v] = 1; loaders[v](); }
   }
