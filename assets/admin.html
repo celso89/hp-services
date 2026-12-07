@@ -25,7 +25,7 @@
 <label for="ftit">Título (PT)</label><input id="ftit"><label for="fbody">Descrição (PT)</label><textarea id="fbody" rows="4"></textarea>
 <label for="ftit_en">Title (EN) – opcional</label><input id="ftit_en"><label for="fbody_en">Description (EN) – opcional</label><textarea id="fbody_en" rows="3"></textarea>
 <div class="row2"><div><label for="fdate">Data</label><input id="fdate" type="date"></div><div><label for="floc">Local</label><input id="floc"></div></div>
-<label>Fotos e vídeos (Cloudinary)</label><div class="thumbs" id="fthumbs"></div><input id="ffiles" type="file" accept="image/*,video/*" multiple>
+<label>Fotos e vídeos (Cloudinary)</label><div class="thumbs" id="fthumbs"></div><input id="ffiles" type="file" accept="image/*,video/*" multiple><p class="meta">💡 As fotos são comprimidas automaticamente antes de subir (≈150–250 KB) para poupar os créditos do Cloudinary. Vídeos: máximo 50 MB (use 720p).</p>
 <label class="chk"><input id="fpub" type="checkbox" checked> Publicado</label>
 <button class="btn" id="fsave">Guardar</button> <button class="btn o" id="fcancel">Limpar</button></div>
 <div class="card list" style="margin-top:18px" id="plist"></div></div>
@@ -34,7 +34,7 @@
 <div class="card pad"><h3>🌍 Link do site (endereço principal)</h3><p class="meta">É o endereço usado no QR code e no botão Partilhar. Deixe vazio para usar o endereço atual automaticamente.</p><div class="shlink"><input id="s_url" placeholder="https://o-seu-site.com/"><a class="btn sm o" id="s_open" target="_blank" rel="noopener">Abrir</a></div></div>
 <div class="card pad" style="margin-top:18px"><h3>🔗 Redes sociais</h3><p class="meta">Cole o link completo. Deixe vazio para esconder o botão.</p>
 <label for="s_ig">Instagram (URL)</label><input id="s_ig" placeholder="https://www.instagram.com/..."><label for="s_fb">Facebook (URL)</label><input id="s_fb" placeholder="https://www.facebook.com/..."><label for="s_li">LinkedIn (URL)</label><input id="s_li" placeholder="https://www.linkedin.com/in/..."></div>
-<div class="card pad" style="margin-top:18px"><h3>🖼 Foto principal do site</h3><p class="meta">Use PNG com fundo transparente (como o recorte atual).</p><img id="s_img" alt="" style="max-height:160px;margin:10px 0"><input id="s_file" type="file" accept="image/png,image/webp"><button class="btn sm o" id="s_reset" type="button">Repor foto original</button></div>
+<div class="card pad" style="margin-top:18px"><h3>🖼 Foto principal do site</h3><p class="meta">Use PNG com fundo transparente (como o recorte atual). É comprimida automaticamente.</p><img id="s_img" alt="" style="max-height:160px;margin:10px 0"><input id="s_file" type="file" accept="image/png,image/webp"><button class="btn sm o" id="s_reset" type="button">Repor foto original</button></div>
 
 <div class="card pad" style="margin-top:18px"><h3>✏️ Textos do site (PT e EN)</h3><p class="meta">Edite qualquer texto em Português e Inglês. Formatação permitida: &lt;b&gt;, &lt;i&gt;, &lt;span&gt;, &lt;br&gt;.</p><div id="s_texts"><p class="meta">A carregar…</p></div></div>
 <p style="margin-top:18px"><button class="btn" id="s_save" type="button">Guardar alterações do site</button> <button class="btn o" id="s_clear" type="button">Repor textos originais</button></p>
