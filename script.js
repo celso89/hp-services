@@ -3,7 +3,12 @@ const HP = { URL: 'https://qgysdvikheabozirwvog.supabase.co', KEY: 'sb_publishab
 const db = window.supabase ? supabase.createClient(HP.URL, HP.KEY) : null;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const opt = (u, w = 800) => u.includes('/upload/') ? u.replace('/upload/', '/upload/f_auto,q_auto,w_' + w + '/') : u;
+/* ===== Poupança de créditos do Cloudinary =====
+   1) TODAS as imagens usam a MESMA transformação (um só derivado por foto, guardado em cache na CDN).
+   2) As fotos são comprimidas no navegador ANTES de subir (~150-250 KB em vez de 4-8 MB).
+   3) Vídeo: um só derivado, sem poster extra, e limite de tamanho no envio. */
+const IMG_T = 'f_auto,q_auto,w_800,c_limit', VID_T = 'q_auto,f_auto,w_960,c_limit', VID_MAX_MB = 50;
+const opt = u => u && u.includes('/upload/') ? u.replace('/upload/', '/upload/' + IMG_T + '/') : u; // 2º argumento (tamanho) é ignorado de propósito
 const note = (id, m, c = '') => { $(id).innerHTML = `<div class="msg ${c}">${esc(m)}</div>`; };
 const fdate = d => new Date(d + 'T00:00').toLocaleDateString('pt-PT');
 const flag = cc => cc && cc.length === 2 ? String.fromCodePoint(...[...cc.toUpperCase()].map(c => 127397 + c.charCodeAt())) : '🌐';
@@ -110,9 +115,8 @@ const siteBase = () => (SET.site_url || '').trim() || (location.origin + locatio
 
 
 /* ================= VÍDEO: otimização, autoplay e adaptação ao formato ================= */
-const vopt = u => u.includes('/upload/') ? u.replace('/upload/', '/upload/q_auto,f_auto,w_1280,c_limit/') : u;
-const vposter = u => u.includes('/upload/') ? u.replace('/upload/', '/upload/so_0,w_900,c_limit,q_auto/').replace(/\.[a-z0-9]+$/i, '.jpg') : '';
-const vidHTML = u => `<div class="vid"><video src="${esc(vopt(u))}" poster="${esc(vposter(u))}" muted loop playsinline preload="metadata" controls controlsList="nodownload"></video><button class="snd" type="button" aria-label="Som / Sound">🔇</button></div>`;
+const vopt = u => u && u.includes('/upload/') ? u.replace('/upload/', '/upload/' + VID_T + '/') : u;
+const vidHTML = u => `<div class="vid"><video src="${esc(vopt(u))}#t=0.1" muted loop playsinline preload="metadata" controls controlsList="nodownload"></video><button class="snd" type="button" aria-label="Som / Sound">🔇</button></div>`;
 let vobs;
 function setupVideos(root = document) {
   if (!vobs && 'IntersectionObserver' in window) vobs = new IntersectionObserver(es => es.forEach(e => { const v = e.target; e.isIntersecting ? v.play().catch(() => {}) : v.pause(); }), { threshold: .45 });
@@ -187,7 +191,7 @@ function site() {
     f.querySelectorAll('button').forEach(b => b.onclick = () => { cat = b.dataset.k; render(); });
     const list = posts.filter(p => cat === 'all' || p.category === cat);
     $('posts').innerHTML = list.length ? list.map((p, i) => `<article class="card">
-      ${p.media?.length ? `<div class="media">${p.media.slice(0, 4).map(m => m.type === 'video' ? vidHTML(m.url) : `<img loading="lazy" src="${esc(opt(m.url))}" data-full="${esc(opt(m.url, 1600))}" alt="">`).join('')}</div>` : ''}
+      ${p.media?.length ? `<div class="media">${p.media.slice(0, 4).map(m => m.type === 'video' ? vidHTML(m.url) : `<img loading="lazy" src="${esc(opt(m.url))}" data-full="${esc(m.url)}" alt="">`).join('')}</div>` : ''}
       <div class="b"><span class="tag">${esc(T('c_' + p.category))}</span><h3>${esc(L(p, 'title'))}</h3>
       <div class="meta">${p.event_date ? fd(p.event_date) : ''}${p.location ? ' · 📍 ' + esc(p.location) : ''}</div><p>${esc(L(p, 'body'))}</p><button class="pshare" data-i="${i}" type="button" aria-label="${T('sh_btn')}">${SHARE_SVG} ${T('sh_btn')}</button></div></article>`).join('') : `<p class="empty">${T('d_soon')}</p>`;
     setupVideos($('posts'));
@@ -350,17 +354,33 @@ function admin() {
     $('plist').querySelectorAll('[data-e]').forEach(b => b.onclick = () => edit(data.find(p => p.id === b.dataset.e)));
     $('plist').querySelectorAll('[data-d]').forEach(b => b.onclick = async () => { if (confirm('Apagar esta publicação?')) { await db.from('hp_posts').delete().eq('id', b.dataset.d); loadPosts(); } });
   }
-  const thumbs = () => { $('fthumbs').innerHTML = media.map((m, i) => `<div>${m.type === 'video' ? `<video src="${esc(m.url)}#t=0.5" muted playsinline preload="metadata"></video>` : `<img src="${esc(m.url)}">`}<button data-i="${i}">×</button></div>`).join(''); $('fthumbs').querySelectorAll('button').forEach(b => b.onclick = () => { media.splice(+b.dataset.i, 1); thumbs(); }); };
+  const thumbs = () => { $('fthumbs').innerHTML = media.map((m, i) => `<div>${m.type === 'video' ? `<video src="${esc(vopt(m.url))}#t=0.5" muted playsinline preload="metadata"></video>` : `<img src="${esc(opt(m.url))}">`}<button data-i="${i}">×</button></div>`).join(''); $('fthumbs').querySelectorAll('button').forEach(b => b.onclick = () => { media.splice(+b.dataset.i, 1); thumbs(); }); };
   function edit(p) { editId = p.id; media = [...p.media]; $('ftitle').textContent = 'Editar publicação'; $('fcat').value = p.category; $('ftit').value = p.title; $('fbody').value = p.body || ''; $('ftit_en').value = p.title_en || ''; $('fbody_en').value = p.body_en || ''; $('fdate').value = p.event_date || ''; $('floc').value = p.location || ''; $('fpub').checked = p.published; thumbs(); document.querySelector('[data-t=posts]').click(); scrollTo(0, 0); }
   function clearForm() { editId = null; media = []; $('ftitle').textContent = 'Nova publicação'; ['ftit', 'fbody', 'ftit_en', 'fbody_en', 'fdate', 'floc', 'ffiles'].forEach(i => $(i).value = ''); $('fpub').checked = true; thumbs(); }
   $('fcancel').onclick = clearForm;
+  const MB = n => (n / 1048576).toFixed(1) + ' MB', KB = n => Math.round(n / 1024) + ' KB';
+  async function compressImage(file) { // fotos: máx. 1400 px, JPEG q78 · PNG/WebP (transparência): máx. 1000 px, WebP q88
+    const t = file.type; if (!t.startsWith('image/') || t === 'image/gif' || t === 'image/svg+xml') return file;
+    const alpha = t === 'image/png' || t === 'image/webp', maxW = alpha ? 1000 : 1400;
+    try {
+      const bmp = await createImageBitmap(file), k = Math.min(1, maxW / Math.max(bmp.width, bmp.height)), w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
+      const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(bmp, 0, 0, w, h); bmp.close && bmp.close();
+      const blob = await new Promise(r => c.toBlob(r, alpha ? 'image/webp' : 'image/jpeg', alpha ? .88 : .78));
+      if (!blob || blob.size >= file.size) return file;
+      return new File([blob], file.name.replace(/\.[^.]+$/, '') + (blob.type === 'image/webp' ? '.webp' : '.jpg'), { type: blob.type });
+    } catch (e) { return file; }
+  }
   async function upload(file, onp) {
+    let info = '';
+    if (file.type.startsWith('video') && file.size > VID_MAX_MB * 1048576) throw new Error(`Vídeo com ${MB(file.size)}: o limite é ${VID_MAX_MB} MB para poupar os créditos. Reduza para 720p ou corte o vídeo antes de enviar.`);
+    if (file.type.startsWith('image/')) { const o = file; file = await compressImage(file); if (file !== o) info = `(comprimida ${MB(o.size)} → ${KB(file.size)})`; }
+    onp && onp(0, info);
     const { data: s, error } = await db.functions.invoke('cloudinary-sign');
     if (error || !s?.signature) throw new Error(s?.error || 'Falha ao assinar o upload. Verifique o segredo CLOUDINARY_API_SECRET no Supabase.');
     const fd = new FormData(); fd.append('file', file); fd.append('api_key', s.api_key); fd.append('timestamp', s.timestamp); fd.append('signature', s.signature); fd.append('folder', s.folder);
     const j = await new Promise((ok, no) => {
       const x = new XMLHttpRequest(); x.open('POST', `https://api.cloudinary.com/v1_1/${s.cloud_name}/auto/upload`);
-      x.upload.onprogress = e => e.lengthComputable && onp && onp(Math.round(e.loaded / e.total * 100));
+      x.upload.onprogress = e => e.lengthComputable && onp && onp(Math.round(e.loaded / e.total * 100), info);
       x.onload = () => { try { ok(JSON.parse(x.responseText)); } catch (e) { no(new Error('Resposta inválida do Cloudinary')); } };
       x.onerror = () => no(new Error('Falha de rede no envio (verifique a ligação ou o tamanho do ficheiro)')); x.send(fd);
     });
@@ -372,7 +392,7 @@ function admin() {
     $('fsave').disabled = true; note('fmsg', 'A guardar…');
     try {
       const fl = [...$('ffiles').files];
-      for (let i = 0; i < fl.length; i++) media.push(await upload(fl[i], p => note('fmsg', `A enviar ficheiro ${i + 1} de ${fl.length}: ${p}%${fl[i].type.startsWith('video') ? ' (vídeos podem demorar)' : ''}`)));
+      for (let i = 0; i < fl.length; i++) media.push(await upload(fl[i], (p, inf) => note('fmsg', `A enviar ficheiro ${i + 1} de ${fl.length}: ${p}% ${inf || ''}${fl[i].type.startsWith('video') ? ' (vídeos podem demorar)' : ''}`)));
       const row = { category: $('fcat').value, title: $('ftit').value.trim(), body: $('fbody').value, title_en: $('ftit_en').value.trim() || null, body_en: $('fbody_en').value || null, event_date: $('fdate').value || null, location: $('floc').value, published: $('fpub').checked, media };
       const { error } = editId ? await db.from('hp_posts').update(row).eq('id', editId) : await db.from('hp_posts').insert(row);
       if (error) throw error; clearForm(); note('fmsg', 'Guardado com sucesso ✅', 'ok'); loadPosts();
@@ -411,7 +431,7 @@ function admin() {
   $('s_clear').onclick = async () => { if (!confirm('Repor TODOS os textos originais do site?')) return; SET.texts = {}; renderTexts(); await saveSite('Textos repostos ✅'); };
   $('s_file').onchange = async () => {
     const f = $('s_file').files[0]; if (!f) return; note('smsg', 'A enviar foto…');
-    try { const r = await upload(f, p => note('smsg', 'A enviar foto: ' + p + '%')); SET.hero_image = r.url; $('s_img').src = opt(r.url, 400); await saveSite('Foto atualizada ✅'); } catch (e) { note('smsg', 'Erro: ' + (e.message || e), 'err'); }
+    try { const r = await upload(f, (p, inf) => note('smsg', 'A enviar foto: ' + p + '% ' + (inf || ''))); SET.hero_image = r.url; $('s_img').src = opt(r.url, 400); await saveSite('Foto atualizada ✅'); } catch (e) { note('smsg', 'Erro: ' + (e.message || e), 'err'); }
     $('s_file').value = '';
   };
   $('s_reset').onclick = async () => { SET.hero_image = ''; $('s_img').src = 'helio.png'; await saveSite('Foto original reposta ✅'); };
